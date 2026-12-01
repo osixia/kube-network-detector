@@ -11,11 +11,11 @@ the mounted service account volume and polls every ten seconds.
 | Environment variable | Default |
 | --- | --- |
 | `NODE_SELECTOR` | `cloud.osixia.net/gateway=true` |
-| `SOURCE_ANNOTATION` | `cloud.osixia.net/public-ip` |
+| `SOURCE_LABEL` | `cloud.osixia.net/public-ip` |
 | `PUBLIC_INTERFACES` | `eth0` (space-separated interface names) |
 
-The annotation contains the source IPv4 address as seen by the receiving node.
-An absent annotation excludes the node. Invalid values or Kubernetes API errors
+The label contains the source IPv4 address as seen by the receiving node.
+An absent label excludes the node. Invalid values or Kubernetes API errors
 leave the previous set intact. A successful empty list clears it.
 
 Use a restartable init container with a startup probe that checks for

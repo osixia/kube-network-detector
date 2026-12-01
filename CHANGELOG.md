@@ -1,6 +1,6 @@
 # Unreleased
 
-- Publish an optional firewall sync sidecar that updates an nftables probe source set from Kubernetes node annotations.
+- Publish an optional firewall sync sidecar that updates an nftables probe source set from Kubernetes node labels.
 
 - Discover namespaced VIP and Peer CRDs by default alongside existing flags, with live target updates, VIP deduplication, namespaced peer labels, and restart-safe CRD label cleanup. Add --disable-crds for static-only deployments.
 

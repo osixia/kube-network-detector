@@ -16,7 +16,7 @@ VIP detection requires a shared HMAC key and uses per-VIP leader election.
 Peer detection needs no cooperating detector on the target and runs on every node.
 
 The optional [firewall sync sidecar](firewall-sync/) maintains an nftables
-allowlist for probe source addresses from Kubernetes node annotations.
+allowlist for probe source addresses from Kubernetes node labels.
 
 ## VIP routing
 

@@ -13,7 +13,7 @@ from urllib.request import Request, urlopen
 SERVICE_ACCOUNT = Path("/var/run/secrets/kubernetes.io/serviceaccount")
 NODE_LIST_URL = "https://kubernetes.default.svc/api/v1/nodes"
 NODE_SELECTOR = os.environ.get("NODE_SELECTOR", "cloud.osixia.net/gateway=true")
-ANNOTATION = os.environ.get("SOURCE_ANNOTATION", "cloud.osixia.net/public-ip")
+SOURCE_LABEL = os.environ.get("SOURCE_LABEL", "cloud.osixia.net/public-ip")
 TABLE = "inet detector_probe_filter"
 SET = f"{TABLE} sources"
 CHAIN = f"{TABLE} input"
@@ -30,7 +30,7 @@ def probe_sources(tls):
     sources = set()
     for node in nodes:
         metadata = node["metadata"]
-        value = metadata.get("annotations", {}).get(ANNOTATION)
+        value = metadata.get("labels", {}).get(SOURCE_LABEL)
         if value is not None:
             sources.add(ipaddress.IPv4Address(value))
     return sorted(sources)
