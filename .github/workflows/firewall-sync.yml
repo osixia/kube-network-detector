@@ -1,0 +1,67 @@
+name: Firewall sync
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: Sidecar image tag to publish
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: python3 -m unittest discover -s firewall-sync
+      - name: Build and verify firewall sync image
+        run: |
+          docker build --tag firewall-sync:test firewall-sync
+          docker run --rm --network none --read-only --entrypoint nft firewall-sync:test --version
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Select image tag
+        id: tag
+        env:
+          REQUESTED_TAG: ${{ inputs.image_tag }}
+        run: |
+          tag=${REQUESTED_TAG:-$GITHUB_REF_NAME}
+          [[ "$tag" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]]
+          echo "value=$tag" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.REGISTRY_USERNAME }}
+          password: ${{ secrets.REGISTRY_PASSWORD }}
+      - name: Publish firewall sync
+        id: image
+        uses: docker/build-push-action@v7
+        with:
+          context: firewall-sync
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: osixia/kube-network-detector-firewall-sync:${{ steps.tag.outputs.value }}
+      - uses: sigstore/cosign-installer@v4.1.2
+      - uses: anchore/sbom-action/download-syft@v0.24.3
+      - name: Sign image and attest SBOM
+        env:
+          IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
+        run: |
+          ref="docker.io/osixia/kube-network-detector-firewall-sync@$IMAGE_DIGEST"
+          cosign sign --yes --registry-referrers-mode=oci-1-1 "$ref"
+          syft "$ref" -o spdx-json > sbom.spdx.json
+          cosign attest --yes --predicate sbom.spdx.json --type spdxjson "$ref"

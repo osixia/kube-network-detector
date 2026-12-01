@@ -15,6 +15,9 @@ It supports IPv4 and IPv6 for both VIPs and peers. Modes are selected automatica
 VIP detection requires a shared HMAC key and uses per-VIP leader election.
 Peer detection needs no cooperating detector on the target and runs on every node.
 
+The optional [firewall sync sidecar](firewall-sync/) maintains an nftables
+allowlist for probe source addresses from Kubernetes node annotations.
+
 ## VIP routing
 
 Detect which Kubernetes node receives traffic for an IPv4 or IPv6 virtual IP (VIP) and
