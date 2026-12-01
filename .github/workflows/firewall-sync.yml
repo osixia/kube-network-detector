@@ -59,6 +59,7 @@ jobs:
       - uses: anchore/sbom-action/download-syft@v0.24.3
       - name: Sign image and attest SBOM
         env:
+          COSIGN_EXPERIMENTAL: "1"
           IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
         run: |
           ref="docker.io/osixia/kube-network-detector-firewall-sync@$IMAGE_DIGEST"
