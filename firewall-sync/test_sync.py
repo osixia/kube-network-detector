@@ -27,10 +27,13 @@ class FirewallSyncTests(TestCase):
 
     def test_batches_replacement_and_supports_an_empty_set(self):
         with patch.object(sync.subprocess, "run") as run:
-            sync.replace_sources([ipaddress.IPv4Address("198.51.100.10")])
-            self.assertEqual(
-                run.call_args.kwargs["input"],
-                f"flush set {sync.SET}\nadd element {sync.SET} {{ 198.51.100.10 }}\n",
-            )
-            sync.replace_sources([])
-            self.assertEqual(run.call_args.kwargs["input"], f"flush set {sync.SET}\n")
+            sync.reconcile_firewall([ipaddress.IPv4Address("198.51.100.10")], ["eth0"])
+            batch = run.call_args.kwargs["input"]
+            self.assertIn(f"add table {sync.TABLE}\n", batch)
+            self.assertIn(f"flush set {sync.SET}\n", batch)
+            self.assertIn(f"add element {sync.SET} {{ 198.51.100.10 }}\n", batch)
+            self.assertIn('iifname "eth0" tcp dport 27843 ip saddr @sources accept\n', batch)
+            self.assertTrue(batch.endswith('iifname "eth0" tcp dport 27843 drop\n'))
+            sync.reconcile_firewall([], ["eth0"])
+            self.assertNotIn("add element", run.call_args.kwargs["input"])
+            self.assertIn("27843 drop\n", run.call_args.kwargs["input"])
