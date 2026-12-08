@@ -1,4 +1,4 @@
-ARG GOLANG_IMAGE="golang:1.26.9"
+ARG GOLANG_IMAGE="golang:1.26.12"
 ARG BASE_IMAGE="scratch"
 
 # step 1: build container binary

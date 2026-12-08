@@ -5,9 +5,9 @@ import (
 	"os"
 
 	"dagger.io/dagger"
-	"github.com/osixia/container-baseimage/build/cmd"
-	"github.com/osixia/container-baseimage/build/config"
-	"github.com/osixia/container-baseimage/build/job"
+	"github.com/osixia/dagger-build/cmd"
+	"github.com/osixia/dagger-build/config"
+	"github.com/osixia/dagger-build/job"
 )
 
 func main() {

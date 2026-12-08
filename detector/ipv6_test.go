@@ -2,6 +2,7 @@ package detector
 
 import (
 	"context"
+	"errors"
 	"net"
 	"net/http/httptest"
 	"strings"
@@ -119,7 +120,12 @@ func TestIPv6VIPAndPeerProbes(t *testing.T) {
 	}
 	done := make(chan error, 1)
 	go func() { done <- d.Run(ctx) }()
-	defer func() { cancel(); <-done }()
+	defer func() {
+		cancel()
+		if err := <-done; err != nil && !errors.Is(err, context.Canceled) {
+			t.Errorf("detector stopped: %v", err)
+		}
+	}()
 	deadline := time.After(3 * time.Second)
 	for {
 		node, err := client.CoreV1().Nodes().Get(ctx, "node", metav1.GetOptions{})
